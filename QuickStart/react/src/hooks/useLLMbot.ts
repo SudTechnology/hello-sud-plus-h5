@@ -1,6 +1,6 @@
 import { SDKGameView } from "QuickStart"
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from "react"
-import { ISudAiAgent, IModelAIPlayers } from "sudmgp-sdk-js-test/type"
+import type { ISudAiAgent, IModelAIPlayers } from "sudmgp-sdk-js/type"
 import { AudioPlayer } from './audioPlayer'
 import { generateName } from 'utils/randomName'
 

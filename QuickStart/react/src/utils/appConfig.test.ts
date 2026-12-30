@@ -1,12 +1,42 @@
 /* eslint-env jest */
 import { appMap } from 'data/app'
-import { getAppConfig, getCustomAppConfig } from './appConfig'
+import { getAppConfig, getCustomAppConfig, getPresetAppConfig, saveCustomAppConfig, selectApp } from './appConfig'
 
 const defaultAppId = '1461564080052506636'
 const presetAppId = '1473207032642564097'
 const customConfig = { appId: '2109931702132596739', appKey: 'custom-app-key', enabled: true }
 
 beforeEach(() => localStorage.clear())
+
+test('desktop uses the preset without disabling the mobile custom configuration', () => {
+  selectApp(presetAppId)
+  saveCustomAppConfig(customConfig)
+  expect(getPresetAppConfig()).toEqual({ appId: presetAppId, ...appMap[presetAppId] })
+  expect(getAppConfig()).toEqual({ appId: customConfig.appId, appKey: customConfig.appKey })
+})
+
+test('switches from custom to a preset and back without losing the last preset or custom credentials', () => {
+  saveCustomAppConfig(customConfig)
+  selectApp(presetAppId)
+  expect(getAppConfig()).toEqual({ appId: presetAppId, ...appMap[presetAppId] })
+  expect(getCustomAppConfig()).toEqual({ ...customConfig, enabled: false })
+
+  selectApp('custom')
+  expect(getAppConfig()).toEqual({ appId: customConfig.appId, appKey: customConfig.appKey })
+  expect(localStorage.getItem('localAppId')).toBe(presetAppId)
+})
+
+test('reselecting the same ID uses the preset key and retains the latest custom key', () => {
+  selectApp(presetAppId)
+  saveCustomAppConfig({ ...customConfig, appId: presetAppId })
+  expect(getAppConfig().appKey).toBe(customConfig.appKey)
+  saveCustomAppConfig({ ...customConfig, appId: presetAppId, appKey: 'updated-key' })
+  selectApp(presetAppId)
+  expect(getAppConfig()).toEqual({ appId: presetAppId, ...appMap[presetAppId] })
+  expect(getCustomAppConfig()?.appKey).toBe('updated-key')
+  selectApp('custom')
+  expect(getAppConfig()).toEqual({ appId: presetAppId, appKey: 'updated-key' })
+})
 
 test('uses the default or selected local preset without custom configuration', () => {
   expect(getAppConfig()).toEqual({ appId: defaultAppId, ...appMap[defaultAppId] })

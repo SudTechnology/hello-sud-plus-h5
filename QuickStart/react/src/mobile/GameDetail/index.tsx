@@ -35,7 +35,7 @@ const GameDetail = (props: IProps) => {
     }, 1000)
   }
 
-  const { SudSDK } = useGameDetail(params.id || '', roomId || (params.id || ''), language || 'zh-CN', userId, goBack)
+  const { SudSDK } = useGameDetail(params.id || '', roomId || (params.id || ''), language || 'zh-CN', userId, { goBack })
 
   useEffect(() => {
     // 横屏处理

@@ -1,26 +1,65 @@
-import React, { useState } from 'react'
-import { Button, Form, Input, Modal, Toast } from 'antd-mobile'
-import { getCustomAppConfig } from 'utils/appConfig'
+import React, { useEffect, useState } from 'react'
+import { Button, Form, Input, Modal } from 'antd-mobile'
+import { EditSOutline } from 'antd-mobile-icons'
+import OptionPicker, { PickerOption } from 'components/OptionPicker'
+import { appMap } from 'data/app'
+import { getCustomAppConfig, getPresetAppId, saveCustomAppConfig, selectApp } from 'utils/appConfig'
 import styles from './index.module.less'
+
+const readSelection = () => ({
+  presetId: getPresetAppId(),
+  savedConfig: getCustomAppConfig()
+})
 
 const CustomAppConfig = () => {
   const [visible, setVisible] = useState(false)
-  const [savedConfig, setSavedConfig] = useState(getCustomAppConfig)
+  const [{ presetId, savedConfig }, setSelection] = useState(readSelection)
+  const isCustom = savedConfig?.enabled
+  const options: PickerOption[] = Object.keys(appMap).map(id => ({ value: id, label: id }))
+  if (savedConfig) options.unshift({ value: 'custom', label: savedConfig.appId, badge: '自定义' })
+
+  useEffect(() => {
+    const refresh = () => setSelection(readSelection())
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || event.key === 'customAppConfig' || event.key === 'localAppId') refresh()
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('pageshow', refresh)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('pageshow', refresh)
+    }
+  }, [])
+
+  const chooseApp = (value: string) => {
+    selectApp(value)
+    setSelection(readSelection())
+  }
 
   const saveConfig = (values: { appId: string, appKey: string }) => {
-    const config = { appId: values.appId.trim(), appKey: values.appKey.trim(), enabled: true }
-    localStorage.setItem('customAppConfig', JSON.stringify(config))
-    setSavedConfig(config)
+    saveCustomAppConfig({ appId: values.appId.trim(), appKey: values.appKey.trim(), enabled: true })
+    setSelection(readSelection())
     setVisible(false)
-    Toast.show({ icon: 'success', content: '自定义配置已启用' })
   }
 
   return (
-    <div className={styles.entry}>
-      <Button size='small' onClick={() => setVisible(true)}>自定义 App 配置</Button>
-      {savedConfig?.enabled && (
-        <div className={styles.current} role='status'>当前使用 AppID（自定义）：{savedConfig.appId}</div>
-      )}
+    <>
+      <div className={styles.heading}>
+        <span>App ID{isCustom && <span className={styles.badge}>自定义</span>}</span>
+        {isCustom && <button type='button' onClick={() => chooseApp(presetId)}>切回预设</button>}
+        <button
+          type='button' onClick={() => setVisible(true)}
+          aria-label={savedConfig ? '编辑自定义配置' : '自定义 App 配置'}
+        >
+          <EditSOutline />{isCustom ? '编辑' : '自定义 App 配置'}
+        </button>
+      </div>
+      <OptionPicker
+        title='选择 App ID'
+        options={options}
+        value={isCustom ? 'custom' : presetId}
+        onChange={chooseApp}
+      />
       <Modal
         className={styles.modal}
         visible={visible}
@@ -33,11 +72,12 @@ const CustomAppConfig = () => {
           <>
             <p className={styles.status} role='status'>当前使用：{savedConfig?.enabled ? '自定义配置' : '预设配置'}</p>
             <Form
-              layout='horizontal'
+              className={styles.editor}
+              layout='vertical'
               initialValues={savedConfig || { appId: '', appKey: '' }}
               onFinish={saveConfig}
               footer={
-                <Button block type='submit' color='primary'>确定</Button>
+                <Button block type='submit' color='primary'>保存并启用</Button>
               }
             >
               <Form.Item label='AppID' name='appId' rules={[{ required: true, whitespace: true, message: '请输入 AppID' }]}>
@@ -50,7 +90,7 @@ const CustomAppConfig = () => {
           </>
         }
       />
-    </div>
+    </>
   )
 }
 

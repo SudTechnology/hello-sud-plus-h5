@@ -1,7 +1,13 @@
 import { SDKGameView } from "QuickStart"
 import { useEffect, useState } from "react"
+import type { getAppConfig } from 'utils/appConfig'
 
-export const useGameDetail = (gameId: string, roomId: string, language: string, userId?: string | null, goBack?: (data: any) => void) => {
+interface GameDetailOptions {
+  goBack?: (data: any) => void
+  appConfig?: ReturnType<typeof getAppConfig>
+}
+
+export const useGameDetail = (gameId: string, roomId: string, language: string, userId?: string | null, { goBack, appConfig }: GameDetailOptions = {}) => {
   const [SudSDK, setSudSDK] = useState<SDKGameView>()
   // 页面挂载后进行sdk初始化
   useEffect(() => {
@@ -9,7 +15,7 @@ export const useGameDetail = (gameId: string, roomId: string, language: string, 
     const root = document.getElementById('game')
     const detailUserId = userId || Math.floor((Math.random() + 1) * 10000).toString()
     if (root) {
-      const nsdk = new SDKGameView({ root, gameRoomId: roomId, gameId, userId: detailUserId, language })
+      const nsdk = new SDKGameView({ root, gameRoomId: roomId, gameId, userId: detailUserId, language, appConfig })
 
       nsdk.setSudFSMMGListener({
         onGameStarted() {

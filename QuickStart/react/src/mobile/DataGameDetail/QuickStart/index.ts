@@ -2,24 +2,14 @@
 // import { GameConfigModel, SudFSMMGDecorator, SudFSTAPPDecorator, SudFSMMGListener, ISudFSMStateHandleUtils } from 'sudmgp-sdk-js-wrapper-test'
 import { GameConfigModel, SudFSMMGDecorator, SudFSTAPPDecorator, SudFSMMGListener, ISudFSMStateHandleUtils } from 'sudgip-sdk-js-wrapper-test'
 // import { GameConfigModel, SudFSMMGDecorator, SudFSTAPPDecorator, SudFSMMGListener, ISudFSMStateHandleUtils } from '../SudGIP/SudGIPWrapper/lib'
-// import { SudMGP, ISudAPPD } from 'sudmgp-sdk-js'
-// import type { ISudMGP, ISudFSTAPP } from 'sudmgp-sdk-js/type'
-
-// import { SudMGP, ISudAPPD } from 'sudmgp-sdk-js-test'
-// import { ISudMGP, ISudFSTAPP } from 'sudmgp-sdk-js-test/type' // SudMGP类型
-
-import { SudGIP, ISudAPPD } from 'sudgip-sdk-js-test'
-import { ISudGIP, ISudFSTAPP } from 'sudgip-sdk-js-test/type' // SudMGP类型
-
-// @ts-ignore
-// import { SudGIP, ISudAPPD } from '../SudGIP/lib'
-// import type { ISudGIP, ISudFSTAPP } from '../SudGIP/lib/type'
+import { SudMGP, ISudAPPD } from 'sudmgp-sdk-js'
+import type { ISudMGP, ISudFSTAPP } from 'sudmgp-sdk-js/type'
 import { getCode } from 'api/dataGame' // 短期令牌code接口
 import { getCode as getNormalCode } from 'api/login'
 import { ISudFSMStateHandle } from 'sudgip-sdk-js-wrapper-test/type/core'
 import { getAppConfig } from 'utils/appConfig'
 
-const SudMGPSDK = SudGIP as ISudGIP
+const SudMGPSDK: ISudMGP = SudMGP
 
 /**
  * 数值游戏(CP)专用的 FSM 状态字面量。
@@ -147,7 +137,7 @@ export class SDKGameView {
   }
 
   // before init生命周期
-  public beforeInitSdk(SudGIP: ISudGIP) {
+  public beforeInitSdk(sdk: ISudMGP) {
     return new Promise<void>((resolve) => {
       resolve()
     })

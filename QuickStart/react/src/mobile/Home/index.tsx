@@ -4,13 +4,19 @@ import classnames from 'classnames/bind'
 import { useHome } from 'hooks/useHome'
 import { Input, Form, Tabs } from 'antd-mobile'
 import LLMBotIcon from 'assets/llm.png'
-import { appMap } from 'data/app'
+import OptionPicker from 'components/OptionPicker'
 import CustomAppConfig from 'components/CustomAppConfig'
 const cx = classnames.bind(styles)
 
+const environments = [
+  { value: '4', label: '开发环境 DEV' },
+  { value: '3', label: '测试环境 FAT' },
+  { value: '2', label: '仿真环境 SIM' },
+  { value: '1', label: '生产环境 PRO' }
+]
+
 const Home = () => {
-  const [env, setEnv] = useState(Number(localStorage.getItem('env')) || 3)
-  const [appId, setAppId] = useState(localStorage.getItem('localAppId') || '1461564080052506636')
+  const [env, setEnv] = useState(() => localStorage.getItem('env') || '3')
   const [curTab, setCurTab] = useState('all')
 
   const { list, llmbotList } = useHome()
@@ -35,53 +41,31 @@ const Home = () => {
     location.href = url
   }
 
-  const changeEnv = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    console.log('[ e ] >', e.target.value)
-    const value = Number(e.target.value)
+  const changeEnv = (value: string) => {
     setEnv(value)
-    localStorage.setItem('env', e.target.value)
-  }
-
-  const changeAPP = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    console.log('[ e ] >', e.target.value)
-    const value = e.target.value
-    setAppId(value)
-    localStorage.setItem('localAppId', value)
+    localStorage.setItem('env', value)
   }
 
   return (
     <div className={cx('container')}>
-      <div>
-        <Form form={form} layout='horizontal'>
-          <Form.Item label='房间号ID' name='roomId'>
-            <Input placeholder='请输入房间号ID' clearable />
-          </Form.Item>
-          <Form.Item label='语言' name='language'>
-            <Input placeholder='请输入语言值value' clearable />
-          </Form.Item>
-          <Form.Item label='userId' name='userId'>
-            <Input clearable placeholder='请输入userId' />
-          </Form.Item>
-        </Form>
+      <Form form={form} layout='horizontal' className={cx('form')}>
+        <Form.Item label='房间 ID' name='roomId'>
+          <Input placeholder='请输入房间 ID' clearable />
+        </Form.Item>
+        <Form.Item label='语言' name='language'>
+          <Input placeholder='请输入语言代码，如 zh-CN' clearable />
+        </Form.Item>
+        <Form.Item label='用户 ID' name='userId'>
+          <Input clearable placeholder='请输入用户 ID' />
+        </Form.Item>
+      </Form>
+      <div className={cx('settings')}>
+        <div className={cx('environment')}>
+          <div>运行环境</div>
+          <OptionPicker title='选择运行环境' options={environments} value={env} onChange={changeEnv} />
+        </div>
+        <CustomAppConfig />
       </div>
-      <div className={cx('form-item')}>
-        <label className={cx('form-item-lable')}>环境: </label>
-        <select value={env} onChange={(e) => changeEnv(e)}>
-          <option value={4}>开发环境dev</option>
-          <option value={3}>测试环境fat</option>
-          <option value={2}>sim环境</option>
-          <option value={1}>pro环境</option>
-        </select>
-      </div>
-      <div className={cx('form-item')}>
-        <label className={cx('form-item-lable')}>appId: </label>
-        <select value={appId} onChange={(e) => changeAPP(e)}>
-          {Object.keys(appMap).map(id => (
-            <option key={id} value={id}>{id}</option>
-          ))}
-        </select>
-      </div>
-      <CustomAppConfig />
       {/* 游戏列表 */}
       <Tabs className={cx('tabs')} onChange={(key) => setCurTab(key)}>
         <Tabs.Tab title='全部' key='all'>

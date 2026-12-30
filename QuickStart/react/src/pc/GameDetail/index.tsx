@@ -6,6 +6,7 @@ import { Modal } from 'antd'
 import { useGameDetail } from 'hooks/useGameDetail'
 import { withRouter, RouteComponentProps } from 'react-router-dom'
 import { getQueryParam } from 'utils'
+import { getPresetAppConfig } from 'utils/appConfig'
 
 const cx = classnames.bind(styles)
 
@@ -16,7 +17,9 @@ const GameDetail = (props: RouteComponentProps) => {
   const roomId = getQueryParam('roomId')
   const userId = getQueryParam('userId')
   const language = getQueryParam('language')
-  const { SudSDK } = useGameDetail(params.id || '', roomId || (params.id || ''), language || 'zh-CN', userId)
+  const { SudSDK } = useGameDetail(params.id || '', roomId || (params.id || ''), language || 'zh-CN', userId, {
+    appConfig: getPresetAppConfig()
+  })
 
   const destory = () => {
     Modal.confirm({
